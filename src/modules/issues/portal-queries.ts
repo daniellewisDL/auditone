@@ -4,11 +4,14 @@ import { db } from "@/server/db";
 import {
   attachmentLinks,
   attachments,
+  engagements,
   entities,
   issueDueDateChanges,
   issues,
   ratingSchemeLevels,
   remediationUpdates,
+  reportDistribution,
+  reports,
   users,
 } from "@/server/db/schema";
 import { requirePortalUser } from "@/server/auth/authorize";
@@ -45,6 +48,29 @@ export async function listMyIssues() {
       ),
     )
     .orderBy(desc(issues.createdAt));
+}
+
+/** Issued reports distributed to the signed-in auditee — nothing else. */
+export async function listMyReports() {
+  const user = await requirePortalUser();
+  return db
+    .select({
+      id: reports.id,
+      title: reports.title,
+      issuedAt: reports.issuedAt,
+      entityName: entities.name,
+    })
+    .from(reportDistribution)
+    .innerJoin(reports, eq(reportDistribution.reportId, reports.id))
+    .innerJoin(engagements, eq(reports.engagementId, engagements.id))
+    .innerJoin(entities, eq(engagements.entityId, entities.id))
+    .where(
+      and(
+        eq(reportDistribution.recipientUserId, user.id), // the wall
+        eq(reports.status, "issued"),
+      ),
+    )
+    .orderBy(desc(reports.issuedAt));
 }
 
 export async function getMyIssue(id: string) {

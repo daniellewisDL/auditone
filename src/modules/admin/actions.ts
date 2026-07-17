@@ -7,6 +7,7 @@ import { z } from "zod";
 import { actionClient, authActionClient } from "@/lib/safe-action";
 import { db } from "@/server/db";
 import {
+  aiSettings,
   appSettings,
   ratingSchemeLevels,
   ratingSchemes,
@@ -19,6 +20,7 @@ import { auth } from "@/server/auth/auth";
 import {
   archiveSchema,
   inviteUserSchema,
+  saveAiSettingsSchema,
   saveRatingSchemeSchema,
   saveRiskScaleSchema,
   saveTemplateSchema,
@@ -195,6 +197,37 @@ export const archiveTemplate = authActionClient("settings.manage")
       .where(eq(templates.id, parsedInput.id));
     revalidatePath("/settings");
     return { ok: true };
+  });
+
+export const saveAiSettings = authActionClient("settings.manage")
+  .inputSchema(saveAiSettingsSchema)
+  .action(async ({ parsedInput }) => {
+    const { encryptSecret } = await import("@/server/crypto");
+    const [existing] = await db.select().from(aiSettings).limit(1);
+    const values = {
+      provider: parsedInput.provider,
+      baseUrl: parsedInput.baseUrl || null,
+      model: parsedInput.model,
+      enabled: parsedInput.enabled,
+      // Key is write-only: empty input keeps the stored (encrypted) key.
+      ...(parsedInput.apiKey
+        ? { encryptedApiKey: encryptSecret(parsedInput.apiKey) }
+        : {}),
+    };
+    if (existing) {
+      await db.update(aiSettings).set(values).where(eq(aiSettings.id, existing.id));
+    } else {
+      await db.insert(aiSettings).values(values);
+    }
+    revalidatePath("/settings");
+    return { ok: true };
+  });
+
+export const testAiSettings = authActionClient("settings.manage")
+  .inputSchema(z.object({}))
+  .action(async () => {
+    const { testAiConnection } = await import("@/server/ai/provider");
+    return testAiConnection();
   });
 
 export const updateOrgSettings = authActionClient("settings.manage")

@@ -3,12 +3,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requireTeamUser } from "@/server/auth/authorize";
 import { roleHasPermission } from "@/lib/permissions";
 import {
+  getAiSettingsForUi,
   getAppSettings,
   listRatingSchemes,
   listRiskScales,
   listTemplates,
   listUsers,
 } from "@/modules/admin/queries";
+import { AiTab } from "@/modules/admin/components/ai-tab";
 import { OrgTab } from "@/modules/admin/components/org-tab";
 import { RatingsTab } from "@/modules/admin/components/ratings-tab";
 import { ScalesTab } from "@/modules/admin/components/scales-tab";
@@ -32,12 +34,13 @@ export default async function SettingsPage() {
     );
   }
 
-  const [usersList, scales, schemes, tmpls, org] = await Promise.all([
+  const [usersList, scales, schemes, tmpls, org, ai] = await Promise.all([
     canManageUsers ? listUsers() : Promise.resolve([]),
     canManageSettings ? listRiskScales() : Promise.resolve([]),
     canManageSettings ? listRatingSchemes() : Promise.resolve([]),
     canManageSettings ? listTemplates() : Promise.resolve([]),
     canManageSettings ? getAppSettings() : Promise.resolve(null),
+    canManageSettings ? getAiSettingsForUi() : Promise.resolve(null),
   ]);
 
   return (
@@ -55,6 +58,7 @@ export default async function SettingsPage() {
               <TabsTrigger value="scales">Risk Scales</TabsTrigger>
               <TabsTrigger value="ratings">Rating Schemes</TabsTrigger>
               <TabsTrigger value="templates">Templates</TabsTrigger>
+              <TabsTrigger value="ai">AI</TabsTrigger>
               <TabsTrigger value="org">Organization</TabsTrigger>
             </>
           )}
@@ -74,6 +78,9 @@ export default async function SettingsPage() {
             </TabsContent>
             <TabsContent value="templates">
               <TemplatesTab templates={tmpls} />
+            </TabsContent>
+            <TabsContent value="ai">
+              <AiTab settings={ai} />
             </TabsContent>
             <TabsContent value="org">
               <OrgTab orgName={org?.orgName ?? "Internal Audit"} />

@@ -53,3 +53,12 @@ export const archiveSchema = z.object({ id: z.uuid() });
 export const updateOrgSchema = z.object({
   orgName: z.string().min(1).max(200),
 });
+
+export const saveAiSettingsSchema = z.object({
+  provider: z.enum(["anthropic", "openai", "azure_openai", "ollama"]),
+  // Empty string = keep the existing stored key.
+  apiKey: z.string().max(500).optional(),
+  baseUrl: z.string().max(500).optional(),
+  model: z.string().min(1).max(200),
+  enabled: z.boolean().default(true),
+});

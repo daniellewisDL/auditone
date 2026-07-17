@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { FileDown } from "lucide-react";
 import { requirePortalUser } from "@/server/auth/authorize";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { listMyIssues } from "@/modules/issues/portal-queries";
+import { listMyIssues, listMyReports } from "@/modules/issues/portal-queries";
 
 export const metadata = { title: "My Actions" };
 
@@ -16,7 +17,7 @@ function isOverdue(i: { dueDate: string | null; status: string }) {
 
 export default async function PortalHomePage() {
   const user = await requirePortalUser();
-  const myIssues = await listMyIssues();
+  const [myIssues, myReports] = await Promise.all([listMyIssues(), listMyReports()]);
   const open = myIssues.filter(
     (i) => !["closed_verified", "risk_accepted"].includes(i.status),
   );
@@ -77,6 +78,31 @@ export default async function PortalHomePage() {
           </Card>
         )}
       </div>
+
+      {myReports.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">My reports</h2>
+          {myReports.map((r) => (
+            <Card key={r.id}>
+              <CardContent className="flex flex-wrap items-center gap-3 py-4">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium">{r.title}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {r.entityName}
+                    {r.issuedAt && ` · issued ${new Date(r.issuedAt).toLocaleDateString()}`}
+                  </p>
+                </div>
+                <a
+                  href={`/api/exports/${r.id}?format=pdf`}
+                  className="inline-flex items-center gap-1 text-sm underline underline-offset-2"
+                >
+                  <FileDown className="size-4" /> PDF
+                </a>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

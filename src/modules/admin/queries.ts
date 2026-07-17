@@ -2,6 +2,7 @@ import "server-only";
 import { asc, count, eq, isNull } from "drizzle-orm";
 import { db } from "@/server/db";
 import {
+  aiSettings,
   appSettings,
   ratingSchemeLevels,
   ratingSchemes,
@@ -74,6 +75,20 @@ export async function listTemplates() {
     .from(templates)
     .where(isNull(templates.archivedAt))
     .orderBy(asc(templates.name));
+}
+
+export async function getAiSettingsForUi() {
+  await authorize("settings.manage");
+  const [row] = await db.select().from(aiSettings).limit(1);
+  if (!row) return null;
+  // The key itself never leaves the server.
+  return {
+    provider: row.provider,
+    baseUrl: row.baseUrl,
+    model: row.model,
+    enabled: row.enabled,
+    hasKey: !!row.encryptedApiKey,
+  };
 }
 
 export async function getAppSettings() {
