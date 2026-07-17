@@ -1,0 +1,9 @@
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  '@tailwindcss/oxide': true
+  argon2: true
+  '@node-rs/argon2': true
+  puppeteer: true
+  '@duckdb/node-bindings': true
