@@ -1,0 +1,44 @@
+# auditOne self-host contract: app + PostgreSQL.
+#
+#   cp .env.example .env   # fill in secrets
+#   docker compose -f docker/docker-compose.yml up -d
+#
+# First boot with an empty database shows /setup to create the admin account.
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://auditone:${POSTGRES_PASSWORD:-auditone}@db:5432/auditone
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?set APP_ENCRYPTION_KEY (openssl rand -hex 32)}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET (openssl rand -base64 32)}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      DATA_DIR: /data
+    volumes:
+      - appdata:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: auditone
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-auditone}
+      POSTGRES_DB: auditone
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auditone -d auditone"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  appdata:
