@@ -10,6 +10,7 @@ async function getBrowser(): Promise<Browser> {
   if (!globalThis.__auditone_browser) {
     globalThis.__auditone_browser = puppeteer.launch({
       headless: true,
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
       args: ["--no-sandbox", "--disable-dev-shm-usage"],
     });
   }
