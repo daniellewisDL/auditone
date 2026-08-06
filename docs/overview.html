@@ -1,0 +1,653 @@
+<style>
+@font-face {
+  font-family: 'Source Serif';
+  src: local('Source Serif 4'), local('Source Serif Pro');
+  font-weight: 400 700;
+}
+
+:root {
+  --ink: #1b2430;
+  --ink-soft: #414d5c;
+  --paper: #f7f5f0;
+  --paper-raised: #fffefb;
+  --line: #d9d4c8;
+  --line-soft: #e7e3d9;
+  --accent: #3e5c76;
+  --accent-soft: #e4eaef;
+  --amber: #b8721f;
+  --amber-soft: #f4e6d3;
+  --green: #43684d;
+  --green-soft: #dfe9e0;
+  --font-display: 'Source Serif', Georgia, 'Iowan Old Style', serif;
+  --font-body: -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8e6df;
+    --ink-soft: #a9aead;
+    --paper: #14181d;
+    --paper-raised: #1b2128;
+    --line: #333a42;
+    --line-soft: #262c33;
+    --accent: #7fa1c2;
+    --accent-soft: #202b35;
+    --amber: #d99a52;
+    --amber-soft: #322515;
+    --green: #7fac8b;
+    --green-soft: #182620;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #e8e6df;
+  --ink-soft: #a9aead;
+  --paper: #14181d;
+  --paper-raised: #1b2128;
+  --line: #333a42;
+  --line-soft: #262c33;
+  --accent: #7fa1c2;
+  --accent-soft: #202b35;
+  --amber: #d99a52;
+  --amber-soft: #322515;
+  --green: #7fac8b;
+  --green-soft: #182620;
+}
+:root[data-theme="light"] {
+  --ink: #1b2430;
+  --ink-soft: #414d5c;
+  --paper: #f7f5f0;
+  --paper-raised: #fffefb;
+  --line: #d9d4c8;
+  --line-soft: #e7e3d9;
+  --accent: #3e5c76;
+  --accent-soft: #e4eaef;
+  --amber: #b8721f;
+  --amber-soft: #f4e6d3;
+  --green: #43684d;
+  --green-soft: #dfe9e0;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+::selection { background: var(--accent-soft); }
+
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 28px 120px;
+}
+
+/* ---------- Header / masthead ---------- */
+.masthead {
+  border-bottom: 1px solid var(--line);
+  padding: 56px 0 32px;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 14px;
+}
+h1.title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+.tagline {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--ink-soft);
+  max-width: 62ch;
+  margin: 0 0 22px;
+  text-wrap: balance;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  padding: 5px 11px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  background: var(--paper-raised);
+}
+.pill.license { color: var(--green); border-color: var(--green); background: var(--green-soft); }
+
+/* ---------- Nav ---------- */
+nav.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(6px);
+  z-index: 10;
+  margin-bottom: 8px;
+}
+nav.toc a {
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  padding: 4px 2px;
+  border-bottom: 1px solid transparent;
+}
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ---------- Sections ---------- */
+section { padding: 52px 0; border-bottom: 1px solid var(--line-soft); }
+section:last-of-type { border-bottom: none; }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.section-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+h2 {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  margin: 0;
+  text-wrap: balance;
+}
+h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+p { max-width: 68ch; color: var(--ink-soft); margin: 0 0 14px; }
+p.lede { font-size: 1.08rem; color: var(--ink); max-width: 66ch; }
+strong { color: var(--ink); font-weight: 600; }
+a.inline-link { color: var(--accent); }
+
+/* ---------- Objective stat row ---------- */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  margin-top: 28px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.stat {
+  background: var(--paper-raised);
+  padding: 18px 16px;
+}
+.stat .num {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.stat .label {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 6px;
+}
+
+/* ---------- Stack ---------- */
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.stack-card {
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  border-radius: 4px;
+  padding: 16px 16px 14px;
+}
+.stack-card .role {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.stack-card .name {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.stack-card .why {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+/* ---------- Modules ---------- */
+.module-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 640px) { .module-grid { grid-template-columns: 1fr; } }
+.module-card {
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  border-radius: 5px;
+  padding: 20px;
+  position: relative;
+}
+.module-card .idx {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--line);
+  position: absolute;
+  top: 16px;
+  right: 18px;
+}
+.module-card h3 { margin-bottom: 8px; padding-right: 30px; }
+.module-card p { font-size: 13.5px; margin-bottom: 12px; }
+.std-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.std-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+
+/* ---------- Roles table ---------- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 5px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; background: var(--paper-raised); }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); font-size: 13.5px; vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); background: var(--accent-soft); }
+tr:last-child td { border-bottom: none; }
+td.role-name { font-weight: 600; white-space: nowrap; }
+code.k { font-family: var(--font-mono); font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 3px; }
+
+/* ---------- Flow / architecture ---------- */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  margin: 26px 0 6px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+.flow .node {
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  padding: 8px 14px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+.flow .arrow { color: var(--ink-soft); padding: 0 10px; }
+
+.arch-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 14px; }
+.arch-list li { padding-left: 20px; position: relative; font-size: 14px; color: var(--ink-soft); max-width: 68ch; }
+.arch-list li::before {
+  content: "";
+  position: absolute; left: 0; top: 8px;
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.arch-list strong { display: block; color: var(--ink); font-size: 14.5px; margin-bottom: 2px; }
+
+/* ---------- AI section ---------- */
+.ai-box {
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  border-radius: 6px;
+  padding: 24px 26px;
+  margin-top: 20px;
+}
+.ai-providers { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+.provider-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink-soft);
+}
+.guardrails { display: grid; gap: 10px; margin-top: 4px; }
+.guardrail { display: flex; gap: 10px; font-size: 13.5px; color: var(--ink-soft); align-items: baseline; }
+.guardrail .tag { font-family: var(--font-mono); font-size: 10px; color: var(--green); background: var(--green-soft); padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
+
+/* ---------- Roadmap ---------- */
+.roadmap { display: grid; gap: 0; margin-top: 22px; }
+.rm-item {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.rm-item:first-child { border-top: none; }
+.rm-status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-top: 2px;
+}
+.rm-status.done { color: var(--green); }
+.rm-body strong { display: block; font-size: 14.5px; margin-bottom: 3px; }
+.rm-body p { font-size: 13.5px; margin: 0; }
+
+/* ---------- Footer ---------- */
+footer {
+  padding: 40px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  section { animation: rise 0.5s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+}
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Internal Audit Management Software — Apache-2.0, Self-Hosted</p>
+    <h1 class="title">auditOne</h1>
+    <p class="tagline">The full audit lifecycle — universe, risk, planning, fieldwork, issues, and reporting — in one open-source system built around the IIA Global Internal Audit Standards.</p>
+    <div class="meta-row">
+      <span class="pill license">Apache-2.0</span>
+      <span class="pill">Next.js · TypeScript · PostgreSQL</span>
+      <span class="pill">Single-tenant, self-hosted</span>
+      <span class="pill">10–20 person teams, scales beyond</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#objective">Objective</a>
+    <a href="#stack">Tech Stack</a>
+    <a href="#modules">Modules</a>
+    <a href="#roles">Roles &amp; Access</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#ai">Gen AI</a>
+    <a href="#roadmap">Roadmap</a>
+  </nav>
+
+  <section id="objective">
+    <div class="section-head"><span class="section-num">01</span><h2>Topline objective</h2></div>
+    <p class="lede">Most internal audit teams stitch their function together from spreadsheets, a GRC tool nobody likes, and email. <strong>auditOne</strong> is a single, modern, self-hosted system covering the entire lifecycle — audit universe setup, continuous risk monitoring, dynamic risk-based planning, engagement execution, data analytics, issue tracking, and report issuance — built opinionated around the IIA's 2024 Standards rather than generic project-management primitives, and released fully open source so any team can run it on their own infrastructure.</p>
+    <div class="stat-row">
+      <div class="stat"><div class="num">8</div><div class="label">Core modules</div></div>
+      <div class="stat"><div class="num">52</div><div class="label">IIA standards mapped</div></div>
+      <div class="stat"><div class="num">4</div><div class="label">User roles</div></div>
+      <div class="stat"><div class="num">1</div><div class="label">Docker command to run it</div></div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="section-head"><span class="section-num">02</span><h2>Tech stack</h2></div>
+    <p>A single deployable Next.js monolith — no microservices, no separate API layer to keep in sync, minimal moving parts for a self-hoster to operate.</p>
+    <div class="stack-grid">
+      <div class="stack-card">
+        <div class="role">Application</div>
+        <div class="name">Next.js (App Router) + TypeScript</div>
+        <div class="why">Server components for reads, server actions for writes — one language, one deploy artifact.</div>
+      </div>
+      <div class="stack-card">
+        <div class="role">Database</div>
+        <div class="name">PostgreSQL + Drizzle ORM</div>
+        <div class="why">Plain, reviewable SQL migrations checked into the repo — a self-hoster can read exactly what runs against their data.</div>
+      </div>
+      <div class="stack-card">
+        <div class="role">Auth</div>
+        <div class="name">Better Auth</div>
+        <div class="why">Local email/password with DB-backed sessions; confined to one directory so it's a contained swap later.</div>
+      </div>
+      <div class="stack-card">
+        <div class="role">UI</div>
+        <div class="name">Tailwind CSS + shadcn/ui</div>
+        <div class="why">Base UI primitives underneath — accessible, unstyled, fully ownable components.</div>
+      </div>
+      <div class="stack-card">
+        <div class="role">Analytics</div>
+        <div class="name">DuckDB (sandboxed)</div>
+        <div class="why">In-process SQL over uploaded CSV/Excel — materialized then locked from file access before user queries run.</div>
+      </div>
+      <div class="stack-card">
+        <div class="role">Gen AI</div>
+        <div class="name">Vercel AI SDK</div>
+        <div class="why">Provider-agnostic: Anthropic, OpenAI, Azure OpenAI, or local Ollama, keyed by the customer, not us.</div>
+      </div>
+      <div class="stack-card">
+        <div class="role">Export</div>
+        <div class="name">Puppeteer + docx</div>
+        <div class="why">One report-rendering pipeline feeds screen, branded PDF, and editable Word from the same data.</div>
+      </div>
+      <div class="stack-card">
+        <div class="role">Deployment</div>
+        <div class="name">Docker Compose</div>
+        <div class="why">App + Postgres, two volumes, no external dependencies — <code class="k">docker compose up</code> and go.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="modules">
+    <div class="section-head"><span class="section-num">03</span><h2>Modules &amp; capabilities</h2></div>
+    <p>Every screen that supports a Standard carries an inline "IIA Std x.y" reference — conformance isn't a claim in a README, it's visible where the work happens.</p>
+    <div class="module-grid">
+
+      <div class="module-card"><span class="idx">01</span>
+        <h3>Audit Universe</h3>
+        <p>Division → process → entity hierarchy with profiles, ownership, and business context — the map everything else scores against.</p>
+        <div class="std-refs"><span class="std-badge">Std 9.1</span></div>
+      </div>
+
+      <div class="module-card"><span class="idx">02</span>
+        <h3>Risk Assessment &amp; Monitoring</h3>
+        <p>Weighted factor scoring on configurable scales, frozen composite history per period, KRIs with alert thresholds, quarterly refresh cycles.</p>
+        <div class="std-refs"><span class="std-badge">Std 9.1</span><span class="std-badge">Std 9.4</span></div>
+      </div>
+
+      <div class="module-card"><span class="idx">03</span>
+        <h3>Dynamic Planning</h3>
+        <p>Risk-driven annual plan built from scored entities; snapshot-on-approval versioning with amendment diffs; per-auditor capacity and allocation.</p>
+        <div class="std-refs"><span class="std-badge">Std 9.4</span><span class="std-badge">Std 10.2</span></div>
+      </div>
+
+      <div class="module-card"><span class="idx">04</span>
+        <h3>Engagements</h3>
+        <p>Phased execution: scope documents, risk &amp; control matrix, template-driven work programs, workpapers with evidence, preparer/reviewer sign-off.</p>
+        <div class="std-refs"><span class="std-badge">Std 13.2–13.6</span><span class="std-badge">Std 14.6</span><span class="std-badge">Std 12.3</span></div>
+      </div>
+
+      <div class="module-card"><span class="idx">05</span>
+        <h3>Data Testing Workbench</h3>
+        <p>Upload CSV/Excel, automatic profiling, sandboxed SQL over the dataset, saved rerunnable tests linked as evidence into workpapers.</p>
+        <div class="std-refs"><span class="std-badge">Std 14.1</span><span class="std-badge">Std 10.3</span></div>
+      </div>
+
+      <div class="module-card"><span class="idx">06</span>
+        <h3>Issues &amp; Exceptions</h3>
+        <p>Condition / criteria / cause / effect findings, a guarded lifecycle through verified closure, explicit risk-acceptance, aging dashboards.</p>
+        <div class="std-refs"><span class="std-badge">Std 14.2–14.5</span><span class="std-badge">Std 11.5</span><span class="std-badge">Std 15.2</span></div>
+      </div>
+
+      <div class="module-card"><span class="idx">07</span>
+        <h3>Auditee Portal</h3>
+        <p>A hard-walled surface for issue owners: respond, upload remediation evidence, request extensions, view issued reports — nothing else.</p>
+        <div class="std-refs"><span class="std-badge">Std 15.2</span><span class="std-badge">Std 5.2</span></div>
+      </div>
+
+      <div class="module-card"><span class="idx">08</span>
+        <h3>Reports</h3>
+        <p>Block-based builder auto-pulling engagement snapshots, AI-drafted sections for review, versioned sign-off, branded PDF and editable Word export.</p>
+        <div class="std-refs"><span class="std-badge">Std 15.1</span><span class="std-badge">Std 11.3</span><span class="std-badge">Std 11.4</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="roles">
+    <div class="section-head"><span class="section-num">04</span><h2>User roles &amp; access</h2></div>
+    <p>Access is enforced by one server-side gate against a config-as-code permissions matrix — never trusted from the UI. The auditee wall is architectural, not a filtered view: a separate route group, layout, and query layer that only ever reads rows the signed-in auditee owns.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Role</th><th>Can do</th><th>Cannot do</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="role-name">Admin</td>
+            <td>Configure risk scales, rating schemes, templates, branding, users, and AI providers</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td class="role-name">Audit Manager</td>
+            <td>Approve plans and reports, assign engagements, accept risk, sign off workpapers</td>
+            <td>Change system-level settings reserved for Admin</td>
+          </tr>
+          <tr>
+            <td class="role-name">Auditor</td>
+            <td>Run risk assessments, execute engagements, write issues, draft reports</td>
+            <td>Approve plans, issue reports, or accept risk without a manager</td>
+          </tr>
+          <tr>
+            <td class="role-name">Auditee</td>
+            <td>Respond to their own issues, upload evidence, request due-date extensions, view reports issued to them</td>
+            <td>See any other entity's risk data, plans, engagements, or issues — enforced at the query layer, not just hidden in the UI</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <div class="section-head"><span class="section-num">05</span><h2>How it's built</h2></div>
+    <div class="flow">
+      <span class="node">Server Component read</span><span class="arrow">→</span>
+      <span class="node">modules/*/queries.ts</span><span class="arrow">→</span>
+      <span class="node">authorize(permission)</span><span class="arrow">→</span>
+      <span class="node">Drizzle → Postgres</span>
+    </div>
+    <div class="flow">
+      <span class="node">Form submit</span><span class="arrow">→</span>
+      <span class="node">next-safe-action + zod</span><span class="arrow">→</span>
+      <span class="node">authorize(permission)</span><span class="arrow">→</span>
+      <span class="node">server action</span>
+    </div>
+    <ul class="arch-list">
+      <li><strong>Snapshot-on-approval versioning.</strong> Plan approvals and report sign-offs row-copy the current working state into immutable version tables; diffs are computed at read time, so history never silently changes when the underlying data does.</li>
+      <li><strong>Frozen risk scoring.</strong> Composite scores copy the numeric scale value at the moment of scoring — editing a scale later never rewrites a prior period's history.</li>
+      <li><strong>DuckDB sandbox.</strong> Each query runs in a fresh in-memory instance; datasets are materialized into memory, then external file access is disabled before any user-authored SQL executes.</li>
+      <li><strong>Auditee isolation wall.</strong> A dedicated route group, layout, and portal-only query module filter every read by <code class="k">owner_user_id = session.user.id</code> — the single most security-critical boundary in the codebase.</li>
+      <li><strong>Encrypted secrets.</strong> AI provider keys are AES-256-GCM encrypted at rest and never returned to the client.</li>
+    </ul>
+  </section>
+
+  <section id="ai">
+    <div class="section-head"><span class="section-num">06</span><h2>Generative AI, bring your own key</h2></div>
+    <p>AI is an assist, not an actor. Every draft is presented for auditor review before it touches a report — and without a configured key, the AI surface simply stays hidden.</p>
+    <div class="ai-box">
+      <h3 style="margin-bottom:10px;">Supported providers</h3>
+      <div class="ai-providers">
+        <span class="provider-chip">Anthropic</span>
+        <span class="provider-chip">OpenAI</span>
+        <span class="provider-chip">Azure OpenAI</span>
+        <span class="provider-chip">Ollama (local, self-hosted)</span>
+      </div>
+      <h3 style="margin-bottom:10px;">Guardrails</h3>
+      <div class="guardrails">
+        <div class="guardrail"><span class="tag">encrypted</span> Keys stored AES-256-GCM at rest, decrypted only server-side for the call</div>
+        <div class="guardrail"><span class="tag">reviewed</span> Every AI output lands as an editable draft, never auto-published</div>
+        <div class="guardrail"><span class="tag">auditable</span> Every prompt lives in one registry file, so the entire AI surface can be reviewed</div>
+        <div class="guardrail"><span class="tag">optional</span> Zero AI features are load-bearing — the product is complete without a key</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <div class="section-head"><span class="section-num">07</span><h2>Status &amp; roadmap</h2></div>
+    <div class="roadmap">
+      <div class="rm-item">
+        <div class="rm-status done">Shipped</div>
+        <div class="rm-body">
+          <strong>Milestone 1 — full skeleton, all 8 modules</strong>
+          <p>End-to-end flows across every module, demo seed data, unit tests, PDF/Word export, and the IIA conformance map all working today.</p>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="rm-status">Planned</div>
+        <div class="rm-body">
+          <strong>Depth pass</strong>
+          <p>Rich-text editing (Tiptap) in place of plain textareas, a Playwright end-to-end suite, scheduled continuous-monitoring tests feeding KRIs automatically.</p>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="rm-status">Planned</div>
+        <div class="rm-body">
+          <strong>Enterprise hardening</strong>
+          <p>SSO via OIDC/SAML, PostgreSQL row-level security as defense-in-depth behind the application-level checks.</p>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="rm-status">Future</div>
+        <div class="rm-body">
+          <strong>Agents with built-in MCP</strong>
+          <p>auditOne as both an MCP server (RBAC-scoped tools over the same query/action functions the UI uses) and an MCP client — a risk-drafting agent, a continuous-monitoring agent, a fieldwork assistant, and a report agent, every action logged and gated behind human sign-off.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>auditOne — internal audit management, open source</span>
+    <span>Built around the IIA Global Internal Audit Standards, 2024</span>
+  </footer>
+
+</div>
