@@ -379,6 +379,65 @@ code.k { font-family: var(--font-mono); font-size: 12px; background: var(--accen
 .rm-body strong { display: block; font-size: 14.5px; margin-bottom: 3px; }
 .rm-body p { font-size: 13.5px; margin: 0; }
 
+/* ---------- Appendix ---------- */
+.appendix-intro { margin-bottom: 30px; }
+.decision-group { margin-bottom: 44px; }
+.decision-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.decision-group-head h3 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+.decision-group-letter {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 3px;
+  padding: 2px 7px;
+}
+.decision {
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  border-radius: 6px;
+  padding: 20px 24px;
+  margin-bottom: 14px;
+}
+.decision h4 {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.decision p {
+  font-size: 14px;
+  max-width: 72ch;
+  margin: 0 0 10px;
+}
+.decision p:last-child { margin-bottom: 0; }
+.decision .row-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 3px;
+}
+.decision .tradeoff {
+  border-top: 1px dashed var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.decision .tradeoff p { color: var(--ink-soft); font-style: italic; }
+
 /* ---------- Footer ---------- */
 footer {
   padding: 40px 0 0;
@@ -412,6 +471,7 @@ footer {
   </header>
 
   <nav class="toc">
+    <a href="#mission">Mission</a>
     <a href="#objective">Objective</a>
     <a href="#stack">Tech Stack</a>
     <a href="#modules">Modules</a>
@@ -419,11 +479,18 @@ footer {
     <a href="#architecture">Architecture</a>
     <a href="#ai">Gen AI</a>
     <a href="#roadmap">Roadmap</a>
+    <a href="#appendix">Appendix: Design Decisions</a>
   </nav>
+
+  <section id="mission">
+    <div class="section-head"><span class="section-num">00</span><h2>Mission</h2></div>
+    <p class="lede"><strong>auditOne exists to make good governance affordable.</strong> Quality internal audit — the kind that conforms to the IIA's Global Internal Audit Standards (GIAS 2025) — has historically been priced for enterprises: seat-based GRC platforms, consultant-built spreadsheets, or nothing at all. Charities and small-to-medium businesses are exactly the organizations that most need disciplined risk management and independent assurance — donor trust, grant conditions, and regulatory scrutiny all depend on it — and exactly the organizations priced out of the tools that provide it.</p>
+    <p>auditOne is <strong>free, open source (Apache-2.0), and self-hosted</strong> so that a two-person internal audit function at a charity, or a part-time compliance lead at an SME, can run the same rigor — risk-based planning, structured fieldwork, evidenced findings, versioned reporting — as a Big Four-supported enterprise audit shop, without a licence fee standing in the way. The product is opinionated around GIAS 2025 by default, not as an upsell: standards conformance is a first-class, in-product feature (see <a class="inline-link" href="#modules">Modules</a>), not a paid add-on module.</p>
+  </section>
 
   <section id="objective">
     <div class="section-head"><span class="section-num">01</span><h2>Topline objective</h2></div>
-    <p class="lede">Most internal audit teams stitch their function together from spreadsheets, a GRC tool nobody likes, and email. <strong>auditOne</strong> is a single, modern, self-hosted system covering the entire lifecycle — audit universe setup, continuous risk monitoring, dynamic risk-based planning, engagement execution, data analytics, issue tracking, and report issuance — built opinionated around the IIA's 2024 Standards rather than generic project-management primitives, and released fully open source so any team can run it on their own infrastructure.</p>
+    <p class="lede">Most internal audit teams stitch their function together from spreadsheets, a GRC tool nobody likes, and email. <strong>auditOne</strong> is a single, modern, self-hosted system covering the entire lifecycle — audit universe setup, continuous risk monitoring, dynamic risk-based planning, engagement execution, data analytics, issue tracking, and report issuance — built opinionated around GIAS 2025 rather than generic project-management primitives, and released fully open source so any team can run it on their own infrastructure.</p>
     <div class="stat-row">
       <div class="stat"><div class="num">8</div><div class="label">Core modules</div></div>
       <div class="stat"><div class="num">52</div><div class="label">IIA standards mapped</div></div>
@@ -645,9 +712,144 @@ footer {
     </div>
   </section>
 
+  <section id="appendix">
+    <div class="section-head"><span class="section-num">08</span><h2>Appendix: design decisions in detail</h2></div>
+    <p class="appendix-intro">Every non-obvious choice below was made deliberately, usually trading one kind of simplicity for another. This appendix exists so a contributor — or a charity's IT volunteer deciding whether to trust this with their audit data — can see the reasoning, not just the result.</p>
+
+    <div class="decision-group">
+      <div class="decision-group-head"><span class="decision-group-letter">A</span><h3>Platform &amp; deployment</h3></div>
+
+      <div class="decision">
+        <h4>A single Next.js monolith, not microservices</h4>
+        <p><span class="row-label">Decision</span>One deployable Next.js (App Router) application handles UI, server-side reads, mutations, file storage, DuckDB execution, and PDF/Word export — there is no separate API service, job queue, or worker fleet.</p>
+        <p><span class="row-label">Why</span>The target operator is a charity or SME's part-time IT volunteer or a small internal team, not a platform engineering group. Every extra service is another thing to deploy, monitor, patch, and pay to host. A monolith means "one container, one database" is a true, complete description of production.</p>
+        <div class="tradeoff"><p>Trade-off: this caps horizontal scalability and couples the DuckDB workbench's memory/CPU use to the same process serving web requests. Acceptable at the target scale (10–20 person teams); revisit if a deployment needs to isolate workbench load.</p></div>
+      </div>
+
+      <div class="decision">
+        <h4>Docker Compose over Kubernetes / managed PaaS</h4>
+        <p><span class="row-label">Decision</span>Self-hosting is a two-service <code class="k">docker-compose.yml</code> (app + Postgres), with named volumes for data and uploads, and a first-boot <code class="k">/setup</code> screen instead of shipped default credentials.</p>
+        <p><span class="row-label">Why</span>A charity's entire "infrastructure team" may be one trustee with a spare VPS. Compose is something that person can read top to bottom and understand. No default admin password also means there's nothing to forget to change before going live.</p>
+      </div>
+
+      <div class="decision">
+        <h4>PostgreSQL + Drizzle ORM, not Prisma</h4>
+        <p><span class="row-label">Decision</span>Drizzle generates plain, reviewable SQL migration files checked into the repo, rather than relying on a codegen binary and an opaque query engine.</p>
+        <p><span class="row-label">Why</span>An organization trusting this software with sensitive whistleblower reports and financial exception data should be able to read exactly what SQL will run against their database before it runs — <code class="k">git diff</code> on a migration file is a real code review. Drizzle is also SQL-first, which matters for the window-function/CTE-heavy dashboard and aging queries; and it ships no native query-engine binary, which keeps the production image smaller and easier to build for less common architectures.</p>
+      </div>
+    </div>
+
+    <div class="decision-group">
+      <div class="decision-group-head"><span class="decision-group-letter">B</span><h3>Access control &amp; the auditee wall</h3></div>
+
+      <div class="decision">
+        <h4>Config-as-code permissions, not a database permission editor</h4>
+        <p><span class="row-label">Decision</span>Roles (<code class="k">admin</code>, <code class="k">audit_manager</code>, <code class="k">auditor</code>, <code class="k">auditee</code>) and their permitted actions live in one static TypeScript matrix (<code class="k">src/lib/permissions.ts</code>), enforced through a single <code class="k">authorize(permission)</code> gate called from every server action and query.</p>
+        <p><span class="row-label">Why</span>A runtime permission editor is a feature that needs its own audit trail, its own tests, and its own bugs — and for a 4-role system it solves a problem nobody in the target audience has. A matrix in version control is itself auditable: a permission change is a pull request with a diff, not a silent database update.</p>
+      </div>
+
+      <div class="decision">
+        <h4>The auditee portal is an architectural wall, not a filtered view</h4>
+        <p><span class="row-label">Decision</span>Auditees — the business-unit or program owners responding to findings — get a completely separate <code class="k">(portal)</code> Next.js route group, its own layout guard (<code class="k">requirePortalUser()</code>), and a dedicated <code class="k">portal-queries.ts</code>/<code class="k">portal-actions.ts</code> per module that <em>always</em> filters by <code class="k">owner_user_id = session.user.id</code> at the query layer — never by hiding rows in the UI after fetching them.</p>
+        <p><span class="row-label">Why</span>This is the single highest-consequence bug class the software could ship: one charity's issue owner seeing another's confidential remediation evidence. Making isolation structural — a different code path entirely, not a permission check bolted onto the same query — means there is no query in the portal code path that is even capable of returning another user's row, regardless of what a future contributor forgets to check.</p>
+        <div class="tradeoff"><p>Trade-off: this duplicates some query logic between the team and portal surfaces. Accepted deliberately — sharing a "smart" filtered query would mean one bug in the shared function leaks data for every caller.</p></div>
+      </div>
+
+      <div class="decision">
+        <h4>Better Auth, confined to one directory</h4>
+        <p><span class="row-label">Decision</span>Local email/password authentication via Better Auth with database-backed sessions, entirely contained within <code class="k">src/server/auth/</code>.</p>
+        <p><span class="row-label">Why</span>SSO (OIDC/SAML) matters for larger organizations but is a real setup burden for a five-person charity finance team — v1 optimizes for "an admin invites people by email" over enterprise identity federation. Confining the library to one directory means it's a contained swap if Better Auth's maturity or a future SSO requirement calls for a change.</p>
+      </div>
+    </div>
+
+    <div class="decision-group">
+      <div class="decision-group-head"><span class="decision-group-letter">C</span><h3>Data integrity patterns</h3></div>
+
+      <div class="decision">
+        <h4>Snapshot-on-approval versioning</h4>
+        <p><span class="row-label">Decision</span>Audit plans and issued reports are mutable while in draft. The moment a plan is approved or a report is signed off, the current state is row-copied into an immutable version table (<code class="k">plan_versions</code>/<code class="k">plan_version_items</code>, <code class="k">report_versions</code>). Diffs between versions are computed at read time from the stored snapshots, never stored as a separate diff record.</p>
+        <p><span class="row-label">Why</span>GIAS 2025's expectations around plan amendments (Std 9.4) and report accuracy/reissuance (Std 11.4) both depend on being able to prove what was approved and when, even after the working data has since changed. A live-editable "current plan" with no snapshot would mean an amendment's history could be quietly rewritten by editing rows after the fact — unacceptable for anything claiming standards conformance.</p>
+        <div class="tradeoff"><p>Trade-off: no field-level audit trail or branching — a version is a full row-copy, not a diff-based history. Deliberately simple; a full event-sourced history was judged not worth the complexity for a small-team tool.</p></div>
+      </div>
+
+      <div class="decision">
+        <h4>Frozen risk scoring</h4>
+        <p><span class="row-label">Decision</span>When an auditor scores a risk factor, the numeric scale value is copied directly into <code class="k">risk_assessment_scores.value</code> at that moment — not stored as a foreign key to be joined against <code class="k">risk_scale_levels</code> at read time. The composite score (Σ value × weight) is calculated once, on finalization, and stored.</p>
+        <p><span class="row-label">Why</span>Risk scales get recalibrated — a "High = 4" scale might become a five-point scale next year. If historical scores were a live join, editing the scale would silently rewrite every past assessment's meaning. Copying the value freezes history exactly as it was assessed.</p>
+      </div>
+
+      <div class="decision">
+        <h4>Derived state over stored flags</h4>
+        <p><span class="row-label">Decision</span>"Overdue" status on an issue is computed at read time from its <code class="k">due_date</code>, never stored as a boolean column that could go stale.</p>
+        <p><span class="row-label">Why</span>A stored <code class="k">is_overdue</code> flag is a cache that needs a job to keep it correct. Deriving it means the dashboard is always right without a background worker — consistent with the "no extra moving parts" platform decision above.</p>
+      </div>
+    </div>
+
+    <div class="decision-group">
+      <div class="decision-group-head"><span class="decision-group-letter">D</span><h3>The data testing workbench</h3></div>
+
+      <div class="decision">
+        <h4>DuckDB, sandboxed per-query, materialize-then-lock</h4>
+        <p><span class="row-label">Decision</span>Auditors upload CSV/Excel evidence, which is converted to Parquet and profiled. Each SQL query an auditor writes runs in a <em>fresh, in-memory</em> DuckDB instance: the relevant datasets are loaded via <code class="k">CREATE TABLE ... AS SELECT</code> (materialized into memory) <em>before</em> <code class="k">SET enable_external_access = false</code> is run to lock the instance down — after which the user's own SQL executes with no filesystem, network, or extension access. A 512MB memory limit, 30-second interrupt timeout, and a result-row cap are all enforced.</p>
+        <p><span class="row-label">Why</span>Letting auditors run arbitrary SQL against their own evidence is genuinely useful (Std 14.1 — analysis of evidence) — but "arbitrary SQL" from any user-facing box is a standing invitation to path traversal or SSRF if not sandboxed correctly. The ordering matters: data must load <em>before</em> the lock, because DuckDB can't read files once external access is disabled — so the implementation intentionally separates "trusted setup SQL" (loading the dataset) from "untrusted user SQL" (the auditor's query), with the lock as the boundary between them.</p>
+        <div class="tradeoff"><p>Trade-off: a fresh in-memory instance per query has real per-query startup cost versus a long-lived connection pool. Accepted for the security isolation it buys — no query can see state left behind by a previous one.</p></div>
+      </div>
+
+      <div class="decision">
+        <h4>No runtime DuckDB extensions</h4>
+        <p><span class="row-label">Decision</span>XLSX ingestion goes through the <code class="k">exceljs</code> npm package to CSV/Parquet rather than DuckDB's own Excel/httpfs extensions.</p>
+        <p><span class="row-label">Why</span>Runtime extension loading is both an attack surface (arbitrary code execution via a malicious extension) and a deployment risk for air-gapped or offline self-hosters who can't reach DuckDB's extension repository. Doing the conversion in trusted application code sidesteps both.</p>
+      </div>
+    </div>
+
+    <div class="decision-group">
+      <div class="decision-group-head"><span class="decision-group-letter">E</span><h3>Generative AI</h3></div>
+
+      <div class="decision">
+        <h4>Bring-your-own-key, provider-agnostic</h4>
+        <p><span class="row-label">Decision</span>AI features (draft executive summaries, draft finding narratives) run through the Vercel AI SDK against whichever provider the operator configures — Anthropic, OpenAI, Azure OpenAI, or a local Ollama instance — using a key the operator supplies and controls. Without a key configured, AI buttons and surfaces simply don't render; nothing is degraded or broken.</p>
+        <p><span class="row-label">Why</span>A charity handling safeguarding or financial-exception findings needs to control exactly which AI vendor (if any) sees that data, and under what data-processing terms — that's a decision auditOne can't make on an operator's behalf. BYO-key also means the project itself carries zero inference cost or vendor lock-in, which matters for something meant to stay free forever.</p>
+      </div>
+
+      <div class="decision">
+        <h4>AI drafts, humans decide</h4>
+        <p><span class="row-label">Decision</span>Every AI-generated section lands as an editable draft an auditor must review and can freely rewrite before it's ever included in a signed-off report. There is no auto-publish path.</p>
+        <p><span class="row-label">Why</span>Std 12.3 (oversight of engagement performance) and the basic professional-standards expectation that a human auditor stands behind a report's conclusions rule out unsupervised AI authorship. This also future-proofs the same review gate for the planned agentic features (see Roadmap).</p>
+      </div>
+
+      <div class="decision">
+        <h4>Keys encrypted at rest; a single auditable prompt registry</h4>
+        <p><span class="row-label">Decision</span>Configured AI provider keys are AES-256-GCM encrypted before storage, with a fresh IV per encryption and the auth tag verified on every decrypt — the plaintext key is never returned to the browser. Every prompt template the product sends to a model lives in one file (<code class="k">src/server/ai/prompts/index.ts</code>).</p>
+        <p><span class="row-label">Why</span>A leaked database shouldn't hand over a customer's Anthropic or OpenAI key. And a single prompt registry means anyone auditing "what does this software actually send to an AI model, and where" has one file to read, not a search across the codebase.</p>
+      </div>
+    </div>
+
+    <div class="decision-group">
+      <div class="decision-group-head"><span class="decision-group-letter">F</span><h3>Reporting, storage &amp; standards conformance</h3></div>
+
+      <div class="decision">
+        <h4>One rendering pipeline feeds screen, PDF, and Word</h4>
+        <p><span class="row-label">Decision</span>A single block-rendering data layer (<code class="k">src/server/export/render-report.ts</code>) is shared by the on-screen report builder, Puppeteer-driven PDF export, and <code class="k">docx</code> Word export — none of the three formats has its own independent rendering logic.</p>
+        <p><span class="row-label">Why</span>The alternative — three separate renderers — inevitably drifts: a fix or new block type applied to the PDF path but not the screen preview is a bug users discover the moment they issue a report. One data layer means what you see in the builder is what gets issued.</p>
+      </div>
+
+      <div class="decision">
+        <h4>Content-addressed file storage on local disk</h4>
+        <p><span class="row-label">Decision</span>Uploaded evidence and attachments are stored on local disk keyed by their sha256 hash, behind a narrow <code class="k">put</code>/<code class="k">getStream</code>/<code class="k">delete</code> interface, served only through an authorized route handler — never as a static, guessable, or publicly-reachable path.</p>
+        <p><span class="row-label">Why</span>Local disk keeps a self-hosted deployment dependency-free (no S3-compatible object store required to get started); the narrow interface means swapping in S3 or another backend later is a one-file change, not a rewrite. Content-addressing means identical files naturally dedupe and a filename can never be used to guess or overwrite another file's storage key.</p>
+      </div>
+
+      <div class="decision">
+        <h4>Standards conformance as a visible, in-product feature</h4>
+        <p><span class="row-label">Decision</span>A typed registry (<code class="k">src/lib/standards.ts</code>) maps GIAS 2025's five Domains, 15 Principles, and 52 Standards to the exact screens that support them. A small "IIA Std x.y" badge appears inline on those screens, linking out to the official standard. The Standards' copyrighted full text is never reproduced in-product — only numbers, titles, and links.</p>
+        <p><span class="row-label">Why</span>This is the whole point of the mission stated above: a small organization shouldn't need a consultant to translate "what does GIAS 2025 actually require of us" into "what does this software need to do." Surfacing the mapping in the product — not just in a README — means conformance is something a trustee or auditor can literally see while doing the work, and something they can point to for an external quality assessment (Std 8.4).</p>
+      </div>
+    </div>
+  </section>
+
   <footer>
-    <span>auditOne — internal audit management, open source</span>
-    <span>Built around the IIA Global Internal Audit Standards, 2024</span>
+    <span>auditOne — free, open-source internal audit software for charities &amp; SMBs</span>
+    <span>Built around the IIA Global Internal Audit Standards, GIAS 2025</span>
   </footer>
 
 </div>
